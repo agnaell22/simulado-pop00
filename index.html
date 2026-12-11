@@ -161,6 +161,7 @@
         <div class="feedback" id="feedback"></div>
         <div class="actions">
           <button class="secondary hidden" id="restartQuiz" type="button">Reiniciar</button>
+          <button class="secondary" id="replaceQuestion" type="button">Trocar questão</button>
           <button class="primary" id="nextQuestion" type="button" disabled>Próxima</button>
         </div>
       </div>
@@ -238,7 +239,17 @@
       {topic:"Aterramento", q:"O aterramento temporário deve ser instalado em:", o:["Somente uma fonte presumida","Todas as fontes possíveis de energização","Apenas o ponto mais próximo do veículo","Somente no ponto de carga"], a:1},
       {topic:"Aterramento", q:"Os grampos do aterramento temporário não devem ser instalados:", o:["Sobre o condutor principal","Sobre alças pré-formadas ou emendas","Na prumada","No trado"], a:1},
       {topic:"Espaço confinado", q:"Trabalho em espaço confinado pode ser realizado de forma individual ou isolada?", o:["Sim, se houver supervisão remota","Não, é vedado","Somente em período diurno","Somente se houver ventilação natural"], a:1},
-      {topic:"Manobra", q:"Antes de iniciar uma manobra, o responsável deve identificar-se ao centro de operação estando de posse de:", o:["Do programa de manobra","Da chave da unidade consumidora","Apenas da licença de veículo","De uma autorização do cliente"], a:0}
+      {topic:"Manobra", q:"Antes de iniciar uma manobra, o responsável deve identificar-se ao centro de operação estando de posse de:", o:["Do programa de manobra","Da chave da unidade consumidora","Apenas da licença de veículo","De uma autorização do cliente"], a:0},
+      {topic:"Distâncias", q:"Qual é a zona controlada para uma rede de 13,8 kV?", o:["0,6 m","1,6 m","2,6 m","3,7 m"], a:1},
+      {topic:"Distâncias", q:"Qual é a zona controlada para uma rede de 34,5 kV?", o:["1,9 m","1,6 m","2,25 m","3,8 m"], a:0},
+      {topic:"Protetor de estribo", q:"Quando houver protetor morcegão instalado em estribo de média tensão, o que deve ser feito?", o:["Mantê-lo instalado","Retirá-lo totalmente","Cobri-lo com manta","Substituí-lo por fita isolante"], a:1},
+      {topic:"Ferramentas", q:"Em toda atividade em rede secundária com possibilidade de invasão à zona de risco, a rede deve ser:", o:["Somente sinalizada","Devidamente isolada conforme procedimento","Acompanhada sem isolamento","Deixada como está"], a:1},
+      {topic:"Içamento", q:"Ferramentas e materiais devem ser içados com atenção voltada para:", o:["A documentação","A trajetória e afastamento dos obstáculos","O peso do veículo","A preferência do cliente"], a:1},
+      {topic:"Cesta aérea", q:"Pequenos deslocamentos da cesta podem ser feitos com caixa de ferramentas acoplada?", o:["Não, exceto pequenos deslocamentos no mesmo ponto de serviço","Sempre","Somente fora da área trabalhada","Somente em alta tensão"], a:0},
+      {topic:"Cesta aérea", q:"É permitido usar a cesta ou a lança para elevar carga?", o:["Sim, com o conjunto de içamento acoplado","Não, a elevação deve ser feita no poste ou estrutura","Somente cargas pequenas","Somente em baixa tensão"], a:1},
+      {topic:"Guardião da vida", q:"O guardião da vida deve manter:", o:["Contato permanente com a equipe em espaço confinado","Contato apenas no início e no fim","A atenção voltada somente ao kit de resgate","Comunicação apenas por rádio"], a:0},
+      {topic:"Vestimenta", q:"A balaclava é dispensada em inspeção sem intervenção elétrica?", o:["Nunca","Em inspeção sem intervenção, mesmo invadindo zona controlada de alta tensão","Somente em baixa tensão","Somente em subestação"], a:1},
+      {topic:"Aterramento", q:"Em baixa tensão, onde o aterramento temporário deve ser instalado?", o:["O mais próximo possível do ponto de serviço, sem atrapalhar a atividade","Sempre a 300 metros","Sempre no veículo","No poste mais distante"], a:0}
     ];
 
     const sabatinaExtra = [
@@ -259,6 +270,16 @@
     let current = 0;
     let score = 0;
     let answered = false;
+    let quizPool = [];
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
     const quizCard = document.getElementById("quizCard");
     const resultCard = document.getElementById("resultCard");
@@ -273,16 +294,16 @@
 
     function renderQuestion() {
       answered = false;
-      const item = questions[current];
-      countEl.textContent = `Questão ${current + 1} de ${questions.length}`;
+      const item = quizPool[current];
+      countEl.textContent = `Questão ${current + 1} de ${quizPool.length}`;
       topicEl.textContent = item.topic;
       questionEl.textContent = item.q;
       optionsEl.innerHTML = "";
       feedbackEl.className = "feedback";
       feedbackEl.innerHTML = "";
       nextBtn.disabled = true;
-      nextBtn.textContent = current === questions.length - 1 ? "Ver resultado" : "Próxima";
-      progressEl.style.width = `${(current / questions.length) * 100}%`;
+      nextBtn.textContent = current === quizPool.length - 1 ? "Ver resultado" : "Próxima";
+      progressEl.style.width = `${(current / quizPool.length) * 100}%`;
 
       item.o.forEach((text, index) => {
         const button = document.createElement("button");
@@ -297,7 +318,7 @@
     function answer(index) {
       if (answered) return;
       answered = true;
-      const item = questions[current];
+      const item = quizPool[current];
       const buttons = optionsEl.querySelectorAll(".option");
       buttons.forEach((button, i) => {
         button.disabled = true;
@@ -318,8 +339,8 @@
     function finishQuiz() {
       quizCard.classList.add("hidden");
       resultCard.classList.remove("hidden");
-      document.getElementById("score").textContent = `${score} / ${questions.length}`;
-      const percent = Math.round((score / questions.length) * 100);
+      document.getElementById("score").textContent = `${score} / ${quizPool.length}`;
+      const percent = Math.round((score / quizPool.length) * 100);
       let text = `${percent}% de aproveitamento. `;
       text += percent >= 80 ? "Excelente domínio do POP-00." : percent >= 60 ? "Bom resultado; revise os temas com erro." : "Recomenda-se nova leitura do POP-00 antes da aplicação prática.";
       document.getElementById("resultText").textContent = text;
@@ -329,19 +350,34 @@
     function resetQuiz() {
       current = 0;
       score = 0;
+      quizPool = shuffle(questions).slice(0, 30);
       quizCard.classList.remove("hidden");
       resultCard.classList.add("hidden");
       restartQuiz.classList.add("hidden");
-      renderQuestion();
+      resetQuiz();
     }
 
     nextBtn.addEventListener("click", () => {
       if (!answered) return;
-      if (current === questions.length - 1) finishQuiz();
+      if (current === quizPool.length - 1) finishQuiz();
       else { current++; renderQuestion(); }
     });
     restartQuiz.addEventListener("click", resetQuiz);
     document.getElementById("restartResult").addEventListener("click", resetQuiz);
+    document.getElementById("replaceQuestion").addEventListener("click", () => {
+      if (answered) return;
+      const usedIndexes = new Set(quizPool.map(item => questions.indexOf(item)));
+      const available = questions
+        .map((item, index) => ({ item, index }))
+        .filter(entry => !usedIndexes.has(entry.index));
+      if (available.length === 0) {
+        quizPool[current] = shuffle(questions).find(item => item !== quizPool[current]);
+      } else {
+        const replacement = available[Math.floor(Math.random() * available.length)].item;
+        quizPool[current] = replacement;
+      }
+      renderQuestion();
+    });
 
     const tabQuiz = document.getElementById("tabQuiz");
     const tabSabatina = document.getElementById("tabSabatina");

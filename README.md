@@ -4,7 +4,9 @@ Simulado interativo baseado no procedimento **POP-00 - Tarefas e Requisitos Bás
 
 ## Conteúdo
 
-- Simulado com 30 questões e correção imediata
+- Simulado com 30 questões por rodada, selecionadas aleatoriamente de um banco maior
+- Ordem das questões diferente em cada nova rodada
+- Opção para trocar a questão atual antes de responder
 - Resultado percentual ao final
 - Sabatina rápida com perguntas aleatórias
 - Roteiro curto para avaliação oral
