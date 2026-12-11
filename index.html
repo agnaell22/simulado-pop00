@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulado POP-00 RV09 - Neoenergia</title>
+  <style>
+    :root {
+      --navy: #12304a;
+      --blue: #0879bd;
+      --cyan: #00a8cc;
+      --yellow: #f8c900;
+      --green: #16875a;
+      --red: #bd3a3a;
+      --ink: #17212b;
+      --muted: #667584;
+      --paper: #ffffff;
+      --bg: #edf3f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    header {
+      background: linear-gradient(120deg, var(--navy), #155b83);
+      color: white;
+      padding: 22px 20px;
+      border-bottom: 6px solid var(--yellow);
+    }
+    header h1 { margin: 0 0 6px; font-size: clamp(20px, 4vw, 30px); }
+    header p { margin: 0; opacity: .88; }
+    main { max-width: 980px; margin: 22px auto; padding: 0 16px 40px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      background: white;
+      color: var(--navy);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--blue); color: white; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--paper);
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(18,48,74,.09);
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .progress {
+      height: 8px;
+      border-radius: 99px;
+      background: #dde7ee;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress div { height: 100%; background: var(--cyan); width: 0; transition: width .2s; }
+    h2 { margin-top: 0; }
+    .question { font-size: 20px; line-height: 1.35; }
+    .options { display: grid; gap: 9px; margin: 18px 0; }
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 2px solid #d9e3ea;
+      background: white;
+      border-radius: 9px;
+      padding: 13px 14px;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .option:hover { border-color: var(--blue); }
+    .option.correct { border-color: var(--green); background: #edf8f3; }
+    .option.wrong { border-color: var(--red); background: #fff1f1; }
+    .option:disabled { cursor: default; }
+    .feedback {
+      display: none;
+      border-left: 5px solid var(--blue);
+      background: #f3f8fb;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+    .feedback.show { display: block; }
+    .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .primary, .secondary {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary { background: var(--blue); color: white; }
+    .secondary { background: #e8eef3; color: var(--navy); }
+    .hidden { display: none !important; }
+    .score {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 8px 0;
+    }
+    .small { color: var(--muted); }
+    .sabatina-list { line-height: 1.5; }
+    .answer { display: none; font-weight: 700; color: var(--green); margin-top: 12px; }
+    .answer.show { display: block; }
+    .source {
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid #dde6ed;
+      margin-top: 22px;
+      padding-top: 12px;
+    }
+    @media (max-width: 620px) {
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+      .tab { padding: 10px 8px; }
+      .card { padding: 16px; }
+      .question { font-size: 18px; }
+      .actions { justify-content: stretch; }
+      .actions button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Simulado POP-00 — Revisão 09</h1>
+    <p>Tarefas e requisitos básicos para execução | Neoenergia</p>
+  </header>
+  <main>
+    <nav class="tabs" aria-label="Modos de estudo">
+      <button class="tab active" id="tabQuiz" type="button">Simulado de 30 questões</button>
+      <button class="tab" id="tabSabatina" type="button">Sabatina rápida</button>
+    </nav>
+
+    <section class="panel active" id="quizPanel">
+      <div class="card" id="quizCard">
+        <div class="meta">
+          <span id="questionCount">Questão 1 de 30</span>
+          <span id="topic"></span>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="actions">
+          <button class="secondary hidden" id="restartQuiz" type="button">Reiniciar</button>
+          <button class="primary" id="nextQuestion" type="button" disabled>Próxima</button>
+        </div>
+      </div>
+      <div class="card hidden" id="resultCard">
+        <h2>Resultado</h2>
+        <div class="score" id="score"></div>
+        <p id="resultText"></p>
+        <button class="primary" id="restartResult" type="button">Fazer novamente</button>
+      </div>
+    </section>
+
+    <section class="panel" id="sabatinaPanel">
+      <div class="card">
+        <div class="meta">
+          <span id="sabatinaCount">Pergunta aleatória</span>
+          <span id="sabatinaTopic"></span>
+        </div>
+        <div class="question" id="sabatinaQuestion"></div>
+        <div class="answer" id="sabatinaAnswer"></div>
+        <div class="actions">
+          <button class="secondary" id="showAnswer" type="button">Mostrar resposta</button>
+          <button class="primary" id="nextSabatina" type="button">Próxima pergunta</button>
+        </div>
+      </div>
+      <div class="card sabatina-list">
+        <h2>Roteiro curto de sabatina oral</h2>
+        <ol>
+          <li>Quais são as responsabilidades do colaborador conforme a NR-10 e o POP-00?</li>
+          <li>Diga o que caracteriza zona de risco e zona controlada.</li>
+          <li>Quando o serviço exige vestimenta antichama classe IV?</li>
+          <li>Como deve ser feita a sinalização da área de trabalho?</li>
+          <li>Em que situações há proibição de subir em equipamentos energizados?</li>
+          <li>Como o aterramento temporário deve ser instalado e inspeccionado?</li>
+          <li>Quais cuidados são obrigatórios na utilização da cesta aérea?</li>
+          <li>Qual é a sequência segura antes da instalação do aterramento temporário?</li>
+        </ol>
+      </div>
+    </section>
+
+    <p class="source">
+      Base documental: POP-00 — Tarefas e Requisitos Básicos para Execução, revisão 09,
+      atualização 16/03/2026. Material de estudo; em caso de divergência, prevalecem o POP vigente,
+      os procedimentos de operação e a orientação da supervisão.
+    </p>
+  </main>
+
+  <script>
+    const questions = [
+      {topic:"Introdução", q:"Para fins de intervenção ou atividade próxima a redes elétricas, o que deve ser considerado além das instruções específicas da distribuidora?", o:["Somente a distância de 2 metros","As zonas de risco e controlada da tabela do POP","Apenas o tamanho da equipe","Somente a tensão nominal"], a:1},
+      {topic:"Introdução", q:"As tarefas previstas nos procedimentos operacionais somente podem ser executadas por quem?", o:["Qualquer colaborador com experiência prática","Profissionais qualificados, treinados e com ferramentas homologadas","Apenas supervisores","Qualquer pessoa autorizada pelo cliente"], a:1},
+      {topic:"Direitos e deveres", q:"Diante de uma situação não prevista no procedimento, o colaborador deve:", o:["Decidir sozinho sem comunicar a equipe","Agir responsávelmente, reportar-se à equipe de suporte e poder exercer direito de recusa","Continuar de qualquer forma para não atrasar","Delegar a decisão a terceiros"], a:1},
+      {topic:"Segurança subterrânea", q:"Ao adentrar uma instalação de rede subterrânea, o responsável deve:", o:["Comunicar o centro de operação informando o objetivo da presença","Aguardar o cliente iniciar a atividade","Entrar sem comunicação para acelerar o serviço","Apresentar-se somente após a conclusão"], a:0},
+      {topic:"Nível de redes", q:"É permitido subir em equipamentos energizados?", o:["Sim, desde que estejam sinalizados","Sim, se houver aterramento temporário","Não, é expressamente vedado","Somente em baixa tensão"], a:2},
+      {topic:"Subterrâneo", q:"Ao acessar instalações com desnível de altura, ferramentas e objetos devem ser:", o:["Levados manualmente pelo executor","Entregues por balde de lona ou sistema adequado de içamento","Arremessados com cuidado","Fixados no cinto paraquedista"], a:1},
+      {topic:"Sinalização", q:"Em uma área delimitada, qual regra vale para cordas, fitas e correntes plásticas?", o:["Podem ser atravessadas livremente","Devem ter uma entrada de pessoal e outra de veículos; não é permitida passagem sobre elas","Devem ser removidas durante o serviço","Somente veículos podem passar"], a:1},
+      {topic:"Sinalização", q:"O que deve ser registrado pela câmera de monitoramento?", o:["Somente o início da atividade","Todas as etapas da atividade","Apenas o encerramento","Somente o acesso de veículos"], a:1},
+      {topic:"Sinalização", q:"Em todas as entradas de áreas delimitadas devem ser fixadas placas indicando:", o:["Área livre de risco","Serviço com instalações energizadas","Uso opcional de EPI","Entrada exclusiva de veículos"], a:1},
+      {topic:"Liberação", q:"Uma rede liberada pode ser reenergizada acidentalmente por:", o:["Apenas falha humana deliberada","Contato acidental, vazamento ou retorno por meio físico","Somente ação do centro de operação","Apenas chuva"], a:1},
+      {topic:"Liberação", q:"Em uma intervenção em rede parcialmente energizada, é permitido trabalhar no lado desenergizado?", o:["Sim, desde que o lado desenergizado esteja identificado","Não; não se pode subir ou intervir em equipamentos parcialmente energizados","Sim, se houver apenas baixa tensão","Somente com autorização do cliente"], a:1},
+      {topic:"Vestimenta", q:"Quando a vestimenta antichama é obrigatória em intervenção elétrica energizada?", o:["Sempre que houver invasão à zona controlada","Somente em subestação","Somente quando o supervisor autorizar","Somente em alta tensão"], a:0},
+      {topic:"Vestimenta", q:"A vestimenta antichama classe IV é obrigatória em:", o:["Operação local de chaves a óleo de MT e intervenção em fusível HH de chave SF-6","Qualquer atividade em veículo","Somente inspeção visual","Somente trabalho em espaço confinado"], a:0},
+      {topic:"Luvas", q:"Em baixa tensão, luvas e mangas isolantes são obrigatórias quando houver possibilidade de invasão à zona de risco em circuito:", o:["Somente energizado","Energizado ou desligado","Somente desligado com aterramento","Somente em medição"], a:1},
+      {topic:"Luvas", q:"Em média tensão por método à distância, luvas isolantes são relacionadas principalmente a:", o:["Intervenções indiretas com bastões, varas e ferramentas específicas","Escalada de postes sem rede","Movimentação de veículos","Uso de câmera"], a:0},
+      {topic:"Escalada", q:"Durante a utilização de trava-quedas, como deve ser posicionado o equipamento?", o:["O mais baixo possível","O mais alto possível, sem afrouxar a linha da vida","Somente no ombro","No veículo, fora do ponto de serviço"], a:1},
+      {topic:"Escalada", q:"Durante trabalho em altura, é permitido que o colaborador fique sem ancoragem ou proteção contra quedas?", o:["Sim, durante transposição rápida","Não, em hipótese alguma","Somente fora da zona controlada","Somente em escada de menos de 2 metros"], a:1},
+      {topic:"Escalada", q:"Antes de iniciar a escalada em poste com escada, esporas ou degraus de fibra, deve-se verificar:", o:["A disponibilidade do cliente","O engastamento e condições do poste","Somente a cor do poste","Apenas a previsão do tempo"], a:1},
+      {topic:"Escalada", q:"Para transposição da escada central para outro meio de escalada, a escada central deve estar:", o:["Solta para facilitar o movimento","Apoiada em poste ou estrutura e devidamente amarrada","Somente apoiada no solo","Com a trava de queda removida"], a:1},
+      {topic:"Cesta aérea", q:"Para acessar ou sair da cesta aérea, o colaborador deve estar:", o:["Com o talabarte ancorado ao ponto de fixação destinado a esse fim","Segurando-se apenas na borda","Com os pés fora da cesta","Com a ferramenta presa ao cinto"], a:0},
+      {topic:"Cesta aérea", q:"Antes da movimentação da cesta aérea, o veículo deve estar:", o:["Em movimento lento","Calçado e com sapatas estabilizadoras apoiadas sobre os calços","Somente em ponto plano","Com a caixa de ferramentas acoplada"], a:1},
+      {topic:"Cesta aérea", q:"É permitido movimentar o veículo com o colaborador dentro da cesta?", o:["Sim, em pequenos deslocamentos","Somente em via sinalizada","Não, é proibido","Somente em baixa tensão"], a:2},
+      {topic:"Resgate", q:"Quando deve ser inspecionado o kit de resgate?", o:["Somente após o acidente","Antes do início da jornada de trabalho","Uma vez por mês","Somente pelo operador da cesta"], a:1},
+      {topic:"Isolação", q:"Como regra geral, o que deve ser isolado na rede secundária ou padrão de entrada?", o:["Somente condutores do neutro","Pontos energizados que possam oferecer risco por movimento acidental","Somente a caixa do medidor","Nenhum ponto, se houver luvas"], a:1},
+      {topic:"Teste de ausência", q:"Antes da instalação do aterramento temporário, o que deve ser feito?", o:["Sinalizar apenas a área","Realizar o teste de ausência de tensão no ponto de instalação","Executar o serviço e testar depois","Movimentar a rede"], a:1},
+      {topic:"Teste de ausência", q:"Ao usar voltímetro para verificar ausência de tensão, a continuidade das pontas de prova deve ser testada:", o:["Somente antes do teste","Antes e depois do teste","Somente depois do teste","Não é necessário testar"], a:1},
+      {topic:"Aterramento", q:"O aterramento temporário deve ser instalado em:", o:["Somente uma fonte presumida","Todas as fontes possíveis de energização","Apenas o ponto mais próximo do veículo","Somente no ponto de carga"], a:1},
+      {topic:"Aterramento", q:"Os grampos do aterramento temporário não devem ser instalados:", o:["Sobre o condutor principal","Sobre alças pré-formadas ou emendas","Na prumada","No trado"], a:1},
+      {topic:"Espaço confinado", q:"Trabalho em espaço confinado pode ser realizado de forma individual ou isolada?", o:["Sim, se houver supervisão remota","Não, é vedado","Somente em período diurno","Somente se houver ventilação natural"], a:1},
+      {topic:"Manobra", q:"Antes de iniciar uma manobra, o responsável deve identificar-se ao centro de operação estando de posse de:", o:["Do programa de manobra","Da chave da unidade consumidora","Apenas da licença de veículo","De uma autorização do cliente"], a:0}
+    ];
+
+    const sabatinaExtra = [
+      {topic:"Introdução", q:"Qual é a distância mínima da zona de risco em rede de 13,8 kV segundo a tabela do POP-00?", a:"0,6 metro."},
+      {topic:"Introdução", q:"Qual é a distância mínima da zona de risco em baixa tensão (<1 kV)?", a:"0,2 metro."},
+      {topic:"Aterramento", q:"Qual é a distância máxima do aterramento temporário ao ponto de serviço em média e alta tensão?", a:"No máximo 300 metros; preferencialmente no mínimo 2 metros do ponto de serviço."},
+      {topic:"Segurança", q:"Em liberação para terceiros, quem acompanha o teste de ausência de tensão e o aterramento?", a:"O colaborador da distribuidora responsável pela manobra, salvo prestador autorizado pelo contrato ou operação."},
+      {topic:"Cesta", q:"Qual é a posição recomendada do ponto de trabalho na cesta aérea?", a:"Aproximadamente na altura da linha do peito."},
+      {topic:"Sinalização", q:"Como deve ser a área na liberação geral da instalação?", a:"Delimitar a área com equipamentos energizados, sem acesso a pessoas ou viaturas, e sinalizar os equipamentos e painéis."},
+      {topic:"Isolação", q:"Qual EPC pode ser usado em condutor de rede secundária nua?", a:"Manta isolante de borracha ou cobertura isolante rígida/flexível."},
+      {topic:"Resgate", q:"Onde o kit de resgate deve ser posicionado antes da escalada?", a:"Em local de fácil acesso, fora do veículo e junto ao ponto de serviço."},
+      {topic:"Execução", q:"O balde de lona pode ser instalado em condutor ou equipamento frágil?", a:"Não. Deve ficar em local seguro e fácil acesso, sem risco de queda ou quebra."},
+      {topic:"Manobra", q:"O que fazer se a inspeção prévia detectar avaria que ofereça risco?", a:"Paralisar a manobra e comunicar imediatamente ao COI e à supervisão."},
+      {topic:"Espaço confinado", q:"Qual norma define os recursos mínimos para trabalho em espaço confinado?", a:"NR-33."},
+      {topic:"Escalada", q:"É permitido posicionar mosquetões em série ao fixar a fita de progressão ao cinto?", a:"Não."}
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    const quizCard = document.getElementById("quizCard");
+    const resultCard = document.getElementById("resultCard");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const topicEl = document.getElementById("topic");
+    const countEl = document.getElementById("questionCount");
+    const progressEl = document.getElementById("progressBar");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextQuestion");
+    const restartQuiz = document.getElementById("restartQuiz");
+
+    function renderQuestion() {
+      answered = false;
+      const item = questions[current];
+      countEl.textContent = `Questão ${current + 1} de ${questions.length}`;
+      topicEl.textContent = item.topic;
+      questionEl.textContent = item.q;
+      optionsEl.innerHTML = "";
+      feedbackEl.className = "feedback";
+      feedbackEl.innerHTML = "";
+      nextBtn.disabled = true;
+      nextBtn.textContent = current === questions.length - 1 ? "Ver resultado" : "Próxima";
+      progressEl.style.width = `${(current / questions.length) * 100}%`;
+
+      item.o.forEach((text, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.textContent = `${String.fromCharCode(65 + index)}) ${text}`;
+        button.addEventListener("click", () => answer(index));
+        optionsEl.appendChild(button);
+      });
+    }
+
+    function answer(index) {
+      if (answered) return;
+      answered = true;
+      const item = questions[current];
+      const buttons = optionsEl.querySelectorAll(".option");
+      buttons.forEach((button, i) => {
+        button.disabled = true;
+        if (i === item.a) button.classList.add("correct");
+      });
+      if (index === item.a) {
+        score++;
+        feedbackEl.innerHTML = "<strong>Resposta correta.</strong>";
+      } else {
+        buttons[index].classList.add("wrong");
+        feedbackEl.innerHTML = `<strong>Resposta incorreta.</strong> Alternativa correta: ${String.fromCharCode(65 + item.a)}.`;
+      }
+      feedbackEl.className = "feedback show";
+      nextBtn.disabled = false;
+      restartQuiz.classList.remove("hidden");
+    }
+
+    function finishQuiz() {
+      quizCard.classList.add("hidden");
+      resultCard.classList.remove("hidden");
+      document.getElementById("score").textContent = `${score} / ${questions.length}`;
+      const percent = Math.round((score / questions.length) * 100);
+      let text = `${percent}% de aproveitamento. `;
+      text += percent >= 80 ? "Excelente domínio do POP-00." : percent >= 60 ? "Bom resultado; revise os temas com erro." : "Recomenda-se nova leitura do POP-00 antes da aplicação prática.";
+      document.getElementById("resultText").textContent = text;
+      progressEl.style.width = "100%";
+    }
+
+    function resetQuiz() {
+      current = 0;
+      score = 0;
+      quizCard.classList.remove("hidden");
+      resultCard.classList.add("hidden");
+      restartQuiz.classList.add("hidden");
+      renderQuestion();
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (!answered) return;
+      if (current === questions.length - 1) finishQuiz();
+      else { current++; renderQuestion(); }
+    });
+    restartQuiz.addEventListener("click", resetQuiz);
+    document.getElementById("restartResult").addEventListener("click", resetQuiz);
+
+    const tabQuiz = document.getElementById("tabQuiz");
+    const tabSabatina = document.getElementById("tabSabatina");
+    tabQuiz.addEventListener("click", () => {
+      tabQuiz.classList.add("active"); tabSabatina.classList.remove("active");
+      document.getElementById("quizPanel").classList.add("active");
+      document.getElementById("sabatinaPanel").classList.remove("active");
+    });
+    tabSabatina.addEventListener("click", () => {
+      tabSabatina.classList.add("active"); tabQuiz.classList.remove("active");
+      document.getElementById("sabatinaPanel").classList.add("active");
+      document.getElementById("quizPanel").classList.remove("active");
+      nextSabatina();
+    });
+
+    let sabatinaIndex = -1;
+    const sabatinaQuestion = document.getElementById("sabatinaQuestion");
+    const sabatinaAnswer = document.getElementById("sabatinaAnswer");
+    const sabatinaTopic = document.getElementById("sabatinaTopic");
+    function nextSabatina() {
+      let next;
+      do { next = Math.floor(Math.random() * sabatinaExtra.length); } while (next === sabatinaIndex && sabatinaExtra.length > 1);
+      sabatinaIndex = next;
+      const item = sabatinaExtra[next];
+      sabatinaQuestion.textContent = item.q;
+      sabatinaAnswer.textContent = `Resposta: ${item.a}`;
+      sabatinaAnswer.classList.remove("show");
+      sabatinaTopic.textContent = item.topic;
+      document.getElementById("showAnswer").textContent = "Mostrar resposta";
+    }
+    document.getElementById("showAnswer").addEventListener("click", () => {
+      sabatinaAnswer.classList.toggle("show");
+      document.getElementById("showAnswer").textContent = sabatinaAnswer.classList.contains("show") ? "Ocultar resposta" : "Mostrar resposta";
+    });
+    document.getElementById("nextSabatina").addEventListener("click", nextSabatina);
+
+    renderQuestion();
+  </script>
+</body>
+</html>
