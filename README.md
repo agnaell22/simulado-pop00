@@ -7,8 +7,8 @@ Simulado interativo baseado no procedimento **POP-00 - Tarefas e Requisitos Bás
 - Simulado com 30 questões por rodada, selecionadas aleatoriamente de um banco maior
 - Ordem das questões diferente em cada nova rodada
 - Opção para trocar a questão atual antes de responder
-- Resultado percentual ao final
-- Sabatina rápida com perguntas aleatórias
+- Placar e gabarito completo da rodada ao final
+- Sabatina rápida com perguntas aleatórias, respostas e placar de autoavaliação
 - Roteiro curto para avaliação oral
 
 ## Executar localmente

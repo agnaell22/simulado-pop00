@@ -117,6 +117,11 @@
       color: var(--navy);
       margin: 8px 0;
     }
+    .review { margin: 18px 0; padding-left: 24px; }
+    .review li { margin: 12px 0; }
+    .review p { margin: 4px 0; }
+    .review summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+    .sabatina-score { color: var(--navy); font-weight: 700; margin: 14px 0 0; }
     .small { color: var(--muted); }
     .sabatina-list { line-height: 1.5; }
     .answer { display: none; font-weight: 700; color: var(--green); margin-top: 12px; }
@@ -169,6 +174,10 @@
         <h2>Resultado</h2>
         <div class="score" id="score"></div>
         <p id="resultText"></p>
+        <details>
+          <summary>Conferir respostas e gabarito da rodada</summary>
+          <ol class="review" id="answerReview"></ol>
+        </details>
         <button class="primary" id="restartResult" type="button">Fazer novamente</button>
       </div>
     </section>
@@ -181,8 +190,11 @@
         </div>
         <div class="question" id="sabatinaQuestion"></div>
         <div class="answer" id="sabatinaAnswer"></div>
+        <p class="sabatina-score" id="sabatinaScore">Placar da sabatina: 0 acertos em 0 perguntas</p>
         <div class="actions">
           <button class="secondary" id="showAnswer" type="button">Mostrar resposta</button>
+          <button class="secondary" id="markSabatinaCorrect" type="button">Acertei</button>
+          <button class="secondary" id="markSabatinaWrong" type="button">Errei</button>
           <button class="primary" id="nextSabatina" type="button">Próxima pergunta</button>
         </div>
       </div>
@@ -249,7 +261,23 @@
       {topic:"Cesta aérea", q:"É permitido usar a cesta ou a lança para elevar carga?", o:["Sim, com o conjunto de içamento acoplado","Não, a elevação deve ser feita no poste ou estrutura","Somente cargas pequenas","Somente em baixa tensão"], a:1},
       {topic:"Guardião da vida", q:"O guardião da vida deve manter:", o:["Contato permanente com a equipe em espaço confinado","Contato apenas no início e no fim","A atenção voltada somente ao kit de resgate","Comunicação apenas por rádio"], a:0},
       {topic:"Vestimenta", q:"A balaclava é dispensada em inspeção sem intervenção elétrica?", o:["Nunca","Em inspeção sem intervenção, mesmo invadindo zona controlada de alta tensão","Somente em baixa tensão","Somente em subestação"], a:1},
-      {topic:"Aterramento", q:"Em baixa tensão, onde o aterramento temporário deve ser instalado?", o:["O mais próximo possível do ponto de serviço, sem atrapalhar a atividade","Sempre a 300 metros","Sempre no veículo","No poste mais distante"], a:0}
+      {topic:"Aterramento", q:"Em baixa tensão, onde o aterramento temporário deve ser instalado?", o:["O mais próximo possível do ponto de serviço, sem atrapalhar a atividade","Sempre a 300 metros","Sempre no veículo","No poste mais distante"], a:0},
+      {topic:"Escalada", q:"Qual requisito do POP é obrigatório ao utilizar escada bi-apoiada, inclusive apoiada em fachada?", o:["Deixar a escada livre para movimentação","Amarrar devidamente o topo da escada e manter a proteção contra queda prevista na tarefa","Usar somente uma corda na base","Apoiar a escada em condutor"], a:1},
+      {topic:"Medidor", q:"Quais métodos de desenergização do medidor estão previstos no POP-00?", o:["Somente remover o medidor energizado","Método da mini manta isolante ou corte do(s) condutor(es) fase(s) do lado fonte, conforme critérios da tarefa","Somente desligar o disjuntor e tocar nos bornes","Usar apenas fita isolante sem testar"], a:1},
+      {topic:"Aterramento em rede space", q:"Sem ponto preparado para aterramento na rede space, quais pontos podem ser usados conforme o POP?", o:["Qualquer ponto da cobertura isolante","Base de chave, conector tipo estribo de derivação ou terminal superior de chave fusível, conforme os critérios do item 11.15","Somente a cordoalha","A carcaça do medidor"], a:1},
+      {topic:"Distâncias", q:"Para circuito de 13,8 kV, quais são as distâncias de zona de risco e zona controlada do POP?", o:["0,2 m e 0,7 m","0,6 m e 1,6 m","0,9 m e 1,9 m","1,25 m e 2,25 m"], a:1},
+      {topic:"Resgate em escada", q:"Segundo T05-H, para escada tipo A articulada até 2 m, qual orientação se aplica ao resgate?", o:["Acionar auxílio externo e COI, solicitar desligamento se necessário, retirar o talabarte de posicionamento, descer a pessoa e prestar primeiros socorros conforme procedimento","Subir sem ancoragem para puxar a vítima","Movimentar o veículo com a vítima na escada","Improvisar um sistema de içamento"], a:0},
+      {topic:"Resgate em cesta", q:"No resgate em cesta aérea articulada (T05-G), qual é a sequência geral prevista?", o:["Acionar auxílio externo e COI, solicitar desligamento se necessário, transferir o comando à torre, baixar e posicionar a cesta, retirar a vítima e prestar primeiros socorros","Desconectar a vítima ainda no alto e mover o veículo","Elevar a cesta até o topo da lança e aguardar","Usar a lança para içar a vítima"], a:0},
+      {topic:"Operação de chaves", q:"Ao operar chave com vara de manobra usando escada bi-apoiada ou degraus de fibra, qual condição impede a operação de abertura?", o:["A chave estar instalada inteiramente na vertical","A equipe ter dois colaboradores","A vara ter três elementos","Haver iluminação no local"], a:0},
+      {topic:"Operação de chaves", q:"Ao operar chave com vara de manobra usando escada bi-apoiada ou degraus de fibra, quais condições impedem o fechamento?", o:["Equipamento com isolação a óleo ou chave instalada inteiramente na vertical","A chave estar sinalizada","A vara ter no mínimo três elementos","A equipe possuir kit de resgate"], a:0},
+      {topic:"Escada em fachada", q:"Qual equipamento específico consta no POP para posicionamento de escada em fachada?", o:["Kit para amarração de escada em fachada","Cesta aérea","Tripé de resgate","Espora condutora"], a:0},
+      {topic:"Luvas isolantes", q:"Quando são obrigatórias luvas isolantes de baixa tensão, conforme regra geral do POP?", o:["Quando houver possibilidade de invasão à zona de risco, inclusive em teste de ausência de tensão e instalação/retirada de aterramento","Somente em circuitos acima de 36,2 kV","Apenas em inspeção visual","Somente quando chover"], a:0},
+      {topic:"Mangas isolantes", q:"Quando devem ser utilizadas mangas isolantes de baixa tensão?", o:["Nas intervenções diretas em circuitos BT e quando houver possibilidade de invasão à zona de risco","Somente em manobras de alta tensão","Em qualquer atividade administrativa","Nunca junto com luvas"], a:0},
+      {topic:"Guardião da vida", q:"Qual é uma atribuição essencial do guardião da vida?", o:["Supervisionar a atividade a partir do solo, manter contato com a equipe e estar preparado para o resgate conforme a tarefa","Executar sozinho o serviço em altura","Substituir a APR","Operar o veículo durante a atividade na cesta"], a:0},
+      {topic:"Mini manta", q:"Quantas mantas isolantes 9 x 6 cm são listadas como necessárias para as tarefas T10-A e T10-B?", o:["Uma para cada tarefa","Duas para cada tarefa","Quatro para cada tarefa","Nenhuma"], a:0},
+      {topic:"Ferramentas de medição", q:"Além do decapador de cabos, quais alicates aparecem na lista de ferramentas T10?", o:["Alicate universal, alicate volt-amperímetro com ohmímetro e alicate para corte de condutor","Somente alicate de pressão","Alicate de poda e alicate de corte de vergalhão","Nenhum alicate"], a:0},
+      {topic:"Atividades comerciais", q:"O POP-00 define uma classe antichama separada para todas as atividades comerciais?", o:["Sim, sempre classe IV","Sim, sempre classe II","Não; há regra geral para intervenção energizada/invasão da zona controlada e classe IV para situações específicas do item 04.02","Não exige vestimenta antichama em nenhuma atividade comercial"], a:2},
+      {topic:"Regras de ouro", q:"Quais são as cinco regras de ouro tradicionais de segurança elétrica?", o:["Desligar; impedir religamento; verificar ausência de tensão; aterrar e curto-circuitar; proteger contra partes energizadas adjacentes","Sinalizar; subir; testar; ligar; liberar","Inspecionar; limpar; lubrificar; operar; guardar","Desligar; retirar EPI; medir; trabalhar; religar"], a:0}
     ];
 
     const sabatinaExtra = [
@@ -264,13 +292,30 @@
       {topic:"Execução", q:"O balde de lona pode ser instalado em condutor ou equipamento frágil?", a:"Não. Deve ficar em local seguro e fácil acesso, sem risco de queda ou quebra."},
       {topic:"Manobra", q:"O que fazer se a inspeção prévia detectar avaria que ofereça risco?", a:"Paralisar a manobra e comunicar imediatamente ao COI e à supervisão."},
       {topic:"Espaço confinado", q:"Qual norma define os recursos mínimos para trabalho em espaço confinado?", a:"NR-33."},
-      {topic:"Escalada", q:"É permitido posicionar mosquetões em série ao fixar a fita de progressão ao cinto?", a:"Não."}
+      {topic:"Escalada", q:"É permitido posicionar mosquetões em série ao fixar a fita de progressão ao cinto?", a:"Não."},
+      {topic:"Escalada", q:"Como se dá a escalada com escada bi-apoiada e quais requisitos de proteção são essenciais?", a:"O transporte e posicionamento devem ser feitos por dois colaboradores. Antes do uso, verificar a escada e as condições do apoio; o topo deve ficar amarrado, inclusive em fachada. Durante o trabalho em altura, manter ancoragem e proteção contra quedas conforme a tarefa e a APR."},
+      {topic:"Medidor", q:"Quais técnicas e ferramentas são previstas para intervenção em medidor?", a:"T10 prevê método da mini manta isolante ou corte dos condutores fase do lado fonte, conforme condições e critérios. A lista inclui alicate universal, alicate volt-amperímetro com ohmímetro, alicate de corte de condutor, decapador, chave de fenda protegida, equipamento de teste, carga artificial, manta isolante e outros itens previstos na tarefa. Exige APR e os testes aplicáveis."},
+      {topic:"Aterramento em rede space", q:"Onde pode ser feita a conexão do aterramento em rede space sem ponto preparado?", a:"Conforme POP-00 11.15: dispositivo na base de chave do lado liberado; conector tipo estribo destinado à derivação para chave de rede ou transformador; ou dispositivo no terminal superior de chave fusível de derivação, com condutor de ligação de no máximo 2 m e seção mínima de 16 mm² de cobre."},
+      {topic:"Distâncias", q:"Quais são as distâncias mínimas de zona de risco (ZR) e zona controlada (ZC) da tabela do POP-00?", a:"<1 kV: ZR 0,2 m / ZC 0,7 m; 13,8 kV: 0,6/1,6 m; 34,5 kV: 0,9/1,9 m; 69 kV: 1,25/2,25 m; 88 kV: 1,55/2,55 m; 138 kV: 1,7/3,7 m; 230 kV: 1,8/3,8 m; 440 kV: 3,2/5,2 m; 500 e 700 kV: 5,2/7,2 m. Confirmar sempre a tabela e o procedimento operacional vigente."},
+      {topic:"Resgate em escada", q:"Como se dá o resgate em escada?", a:"O método depende do tipo de escada e da tarefa T05 aplicável. O POP exige recursos e equipe compatíveis, comunicação/acionamento conforme procedimento e resgate por pessoal treinado. Para T05-H (escada tipo A articulada até 2 m, sem extensão), aciona-se auxílio externo e COI, solicita-se desligamento se necessário, desconecta-se o talabarte de posicionamento, desce-se o colaborador e prestam-se primeiros socorros conforme procedimento."},
+      {topic:"Resgate em cesta", q:"Como se dá o resgate com cesta aérea articulada?", a:"Na tarefa T05-G: acionar auxílio externo e o Centro de Operação, priorizar o resgate e solicitar desligamento se necessário; transferir o comando para a torre; baixar e posicionar a cesta para retirada da vítima; retirar a vítima e prestar primeiros socorros/remoção conforme procedimento. Para Digger Derrick ou EZ Hauller, a nota da tarefa orienta destravar a cesta."},
+      {topic:"Operação de chaves", q:"Qual condição impede abertura de chave com vara de manobra e escada bi-apoiada ou degraus de fibra?", a:"Pelo item 16.05, não executar a operação se a chave estiver instalada inteiramente na vertical. Essa restrição refere-se ao método de operação descrito no item."},
+      {topic:"Operação de chaves", q:"Qual condição impede fechamento de chave com vara de manobra e escada bi-apoiada ou degraus de fibra?", a:"Pelo item 16.05, não executar se o equipamento tiver isolação a óleo e a operação for de fechamento, ou se a chave estiver instalada inteiramente na vertical."},
+      {topic:"Escada em fachada", q:"Qual equipamento de ancoragem é previsto para serviço com escada em fachada?", a:"O POP lista o kit para amarração de escada em fachada e exige que o topo da escada bi-apoiada fique devidamente amarrado."},
+      {topic:"Luvas isolantes", q:"Quando devo fazer uso de luvas isolantes?", a:"Em BT, como regra geral, quando houver possibilidade de invasão à zona de risco em circuito energizado ou desligado, incluindo teste de ausência de tensão e instalação/retirada de aterramento temporário. Em MT, aplicam-se as atividades à distância e situações especificadas no item 05.02. Sempre seguir a classe compatível e a tarefa vigente."},
+      {topic:"Mangas isolantes", q:"Quando devo utilizar a manga isolante?", a:"A manga isolante BT é usada em intervenções diretas em circuitos de baixa tensão e quando houver possibilidade de invasão à zona de risco. Em MT, a manga de borracha é para atividades em regime de linha viva, por colaborador devidamente treinado."},
+      {topic:"Guardião da vida", q:"Qual é o papel do guardião da vida?", a:"Supervisionar a atividade do solo nas condições previstas, manter contato permanente quando requerido e estar equipado/preparado para possível resgate. O kit deve ser inspecionado antes da jornada e ficar acessível junto ao ponto de serviço."},
+      {topic:"Mini manta", q:"Quantas mini mantas são utilizadas na tarefa de medidor?", a:"A lista T10 indica uma manta isolante 9 x 6 cm como necessária para cada método A/B. A necessidade de isolamento adicional depende da condição da instalação e dos critérios da tarefa."},
+      {topic:"Ferramentas de medição", q:"Qual o nome dos alicates utilizados além do decapador de cabos?", a:"Na lista T10 constam alicate universal, alicate volt-amperímetro com função ohmímetro e alicate para corte de condutor."},
+      {topic:"Atividades comerciais", q:"Qual classe antichama é utilizada nas atividades comerciais?", a:"O POP-00 não define uma classe única específica para todas as atividades comerciais. O item 04.01 estabelece a regra geral para intervenções energizadas ou invasão à zona controlada; o item 04.02 exige classe IV em situações específicas, como operação local de chave a óleo MT e intervenção no fusível HH de chave SF-6."},
+      {topic:"Regras de ouro", q:"Quais são as cinco regras de ouro? O POP-00 chama isso de SALVA?", a:"O POP-00 não usa a sigla SALVA nem apresenta a lista como um capítulo próprio. As cinco regras de ouro tradicionalmente ensinadas são: desligar; impedir religamento; verificar ausência de tensão; aterrar e curto-circuitar; proteger contra partes energizadas adjacentes. Confirmar o conteúdo e a nomenclatura exigidos no treinamento interno vigente."}
     ];
 
     let current = 0;
     let score = 0;
     let answered = false;
     let quizPool = [];
+    let completedAnswers = [];
 
     function shuffle(items) {
       const copy = [...items];
@@ -331,6 +376,7 @@
         buttons[index].classList.add("wrong");
         feedbackEl.innerHTML = `<strong>Resposta incorreta.</strong> Alternativa correta: ${String.fromCharCode(65 + item.a)}.`;
       }
+      completedAnswers.push({ item, selected: index });
       feedbackEl.className = "feedback show";
       nextBtn.disabled = false;
       restartQuiz.classList.remove("hidden");
@@ -344,17 +390,31 @@
       let text = `${percent}% de aproveitamento. `;
       text += percent >= 80 ? "Excelente domínio do POP-00." : percent >= 60 ? "Bom resultado; revise os temas com erro." : "Recomenda-se nova leitura do POP-00 antes da aplicação prática.";
       document.getElementById("resultText").textContent = text;
+      const review = document.getElementById("answerReview");
+      review.innerHTML = "";
+      completedAnswers.forEach(({ item, selected }) => {
+        const row = document.createElement("li");
+        const title = document.createElement("strong");
+        title.textContent = item.q;
+        const response = document.createElement("p");
+        response.textContent = `Sua resposta: ${item.o[selected]}`;
+        const correct = document.createElement("p");
+        correct.textContent = `Resposta correta: ${item.o[item.a]}`;
+        row.append(title, response, correct);
+        review.appendChild(row);
+      });
       progressEl.style.width = "100%";
     }
 
     function resetQuiz() {
       current = 0;
       score = 0;
+      completedAnswers = [];
       quizPool = shuffle(questions).slice(0, 30);
       quizCard.classList.remove("hidden");
       resultCard.classList.add("hidden");
       restartQuiz.classList.add("hidden");
-      resetQuiz();
+      renderQuestion();
     }
 
     nextBtn.addEventListener("click", () => {
@@ -394,6 +454,9 @@
     });
 
     let sabatinaIndex = -1;
+    let sabatinaCorrect = 0;
+    let sabatinaTotal = 0;
+    let sabatinaAnswered = false;
     const sabatinaQuestion = document.getElementById("sabatinaQuestion");
     const sabatinaAnswer = document.getElementById("sabatinaAnswer");
     const sabatinaTopic = document.getElementById("sabatinaTopic");
@@ -407,14 +470,32 @@
       sabatinaAnswer.classList.remove("show");
       sabatinaTopic.textContent = item.topic;
       document.getElementById("showAnswer").textContent = "Mostrar resposta";
+      sabatinaAnswered = false;
+      document.getElementById("markSabatinaCorrect").disabled = false;
+      document.getElementById("markSabatinaWrong").disabled = false;
+    }
+    function markSabatina(correct) {
+      if (sabatinaAnswered) return;
+      sabatinaAnswered = true;
+      sabatinaTotal++;
+      if (correct) sabatinaCorrect++;
+      const correctLabel = sabatinaCorrect === 1 ? "acerto" : "acertos";
+      const questionLabel = sabatinaTotal === 1 ? "pergunta" : "perguntas";
+      document.getElementById("sabatinaScore").textContent =
+        `Placar da sabatina: ${sabatinaCorrect} ${correctLabel} em ${sabatinaTotal} ${questionLabel}`;
+      sabatinaAnswer.classList.add("show");
+      document.getElementById("markSabatinaCorrect").disabled = true;
+      document.getElementById("markSabatinaWrong").disabled = true;
     }
     document.getElementById("showAnswer").addEventListener("click", () => {
       sabatinaAnswer.classList.toggle("show");
       document.getElementById("showAnswer").textContent = sabatinaAnswer.classList.contains("show") ? "Ocultar resposta" : "Mostrar resposta";
     });
+    document.getElementById("markSabatinaCorrect").addEventListener("click", () => markSabatina(true));
+    document.getElementById("markSabatinaWrong").addEventListener("click", () => markSabatina(false));
     document.getElementById("nextSabatina").addEventListener("click", nextSabatina);
 
-    renderQuestion();
+    resetQuiz();
   </script>
 </body>
 </html>
